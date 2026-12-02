@@ -26,7 +26,7 @@ onMounted(async () => {
 });
 </script>
 <template>
-  <section class="box box--secondary">
+  <section class="box box--secondary category-options">
     <h2
       v-text="categoryName(recipe.category_id, categoryRecipes.length > 1)"
     ></h2>

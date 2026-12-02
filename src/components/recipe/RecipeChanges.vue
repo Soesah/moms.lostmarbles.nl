@@ -30,7 +30,7 @@ onMounted(async () => {
 });
 </script>
 <template>
-  <section class="box box--secondary" v-if="changes.length">
+  <section class="box box--secondary changes" v-if="changes.length">
     <h2>Wijzigingen</h2>
     <ol class="changes">
       <li v-for="change in changes" :key="change.id">

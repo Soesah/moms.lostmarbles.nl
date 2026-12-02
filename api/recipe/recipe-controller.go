@@ -75,24 +75,20 @@ func (c *Controller) parseNewID() {
 func (c *Controller) updateListItem(recipe models.Recipe, r *http.Request) error {
 	var updated []models.RecipeItem
 	found := false
+	ingredients, err := recipe.GetIngredients()
+	if err != nil {
+		return err
+	}
+	steps, err := recipe.GetSteps()
+	if err != nil {
+		return err
+	}
+	cook, err := recipe.GetCook()
+	if err != nil {
+		return err
+	}
+
 	for _, re := range c.List {
-
-		ingredients, err := recipe.GetIngredients()
-
-		if err != nil {
-			return err
-		}
-		steps, err := recipe.GetSteps()
-
-		if err != nil {
-			return err
-		}
-		cook, err := recipe.GetCook()
-
-		if err != nil {
-			return err
-		}
-
 		if re.ID == recipe.ID {
 			item := models.RecipeItem{
 				ID:           recipe.ID,
@@ -112,22 +108,6 @@ func (c *Controller) updateListItem(recipe models.Recipe, r *http.Request) error
 	}
 
 	if !found {
-		ingredients, err := recipe.GetIngredients()
-
-		if err != nil {
-			return err
-		}
-		steps, err := recipe.GetSteps()
-
-		if err != nil {
-			return err
-		}
-		cook, err := recipe.GetCook()
-
-		if err != nil {
-			return err
-		}
-
 		updated = append(updated, models.RecipeItem{
 			ID:           recipe.ID,
 			CategoryID:   recipe.CategoryID,
@@ -141,7 +121,7 @@ func (c *Controller) updateListItem(recipe models.Recipe, r *http.Request) error
 	}
 
 	c.List = updated
-	err := c.StoreList(updated, r)
+	err = c.StoreList(updated, r)
 
 	if err != nil {
 		return err

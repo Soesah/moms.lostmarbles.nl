@@ -14,7 +14,7 @@ func ChefContext(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		session, err := auth.GetSession(r)
 
-		if err != nil || session.UserLevel < models.ChefLevel {
+		if err != nil || session.AuthorizedLevel < models.ChefLevel || session.UserLevel < models.ChefLevel {
 			httpext.AbortAPI(w, "Access denied", http.StatusUnauthorized)
 			return
 		}

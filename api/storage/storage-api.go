@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"errors"
 	"io"
-	"io/ioutil"
 	"mime/multipart"
 	"net/http"
 	"os"
@@ -63,13 +62,11 @@ func PutFile(file string, data []byte, r *http.Request) error {
 
 	writer := obj.NewWriter(ctx)
 	_, err = writer.Write(data)
-	defer writer.Close()
-
 	if err != nil {
+		_ = writer.Close()
 		return err
 	}
-
-	return nil
+	return writer.Close()
 }
 
 // PutXMLFile uploads a new file to the bucket
@@ -108,13 +105,11 @@ func PutXMLFile(file string, data []byte, r *http.Request) error {
 
 	writer := obj.NewWriter(ctx)
 	_, err = writer.Write(data)
-	defer writer.Close()
-
 	if err != nil {
+		_ = writer.Close()
 		return err
 	}
-
-	return nil
+	return writer.Close()
 }
 
 // RemoveFile removes a new file from the bucket
@@ -197,7 +192,7 @@ func GetFile(file string, r *http.Request) ([]byte, error) {
 		return nil, errors.New(err.Error() + " " + path)
 	}
 
-	bytes, err := ioutil.ReadAll(reader)
+	bytes, err := io.ReadAll(reader)
 
 	defer reader.Close()
 

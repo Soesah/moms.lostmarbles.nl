@@ -19,6 +19,9 @@ func GetUserList(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	for i := range users {
+		users[i].Password = ""
+	}
 	httpext.SuccessDataAPI(w, "Ok", users)
 }
 
@@ -40,6 +43,7 @@ func CreateUser(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	u.Password = ""
 	httpext.SuccessDataAPI(w, "Ok", u)
 }
 
@@ -67,6 +71,7 @@ func UpdateUser(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	u.Password = ""
 	httpext.SuccessDataAPI(w, "Ok", u)
 }
 

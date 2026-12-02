@@ -35,7 +35,10 @@ func GetNewRecipes(r *http.Request) ([]models.RecipeItem, error) {
 		return list[i].CreationDate.After(list[j].CreationDate)
 	})
 
-	return list[0:2], nil
+	if len(list) > 2 {
+		list = list[:2]
+	}
+	return list, nil
 }
 
 // AddRecipe creates a recipe
@@ -229,7 +232,9 @@ func ConvertRecipes(r *http.Request) error {
 			return err
 		}
 
-		c.StoreXML(recipe, r)
+		if err := c.StoreXML(recipe, r); err != nil {
+			return err
+		}
 
 	}
 

@@ -4,6 +4,7 @@ import (
 	"errors"
 	"net/http"
 
+	"github.com/Soesah/moms.lostmarbles.nl/api/auth"
 	"github.com/Soesah/moms.lostmarbles.nl/api/models"
 )
 
@@ -59,6 +60,10 @@ func CreateUser(user models.User, r *http.Request) (models.User, error) {
 	}
 
 	user.ID = c.GetNewID()
+	user.Password, err = auth.HashPassword(user.Password)
+	if err != nil {
+		return user, err
+	}
 
 	updated := data.Users
 	updated = append(updated, user)

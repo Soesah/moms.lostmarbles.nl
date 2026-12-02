@@ -17,6 +17,18 @@ func main() {
 	config.Init()
 	conf := config.Get()
 
+	r := newRouter()
+	http.Handle("/", r)
+
+	if conf.IsDev() {
+		log.Printf("Dev server listening on port %d", 8182)
+		log.Fatal(http.ListenAndServe(":8182", r))
+	} else {
+		log.Fatal(http.ListenAndServe(":8080", r))
+	}
+}
+
+func newRouter() http.Handler {
 	r := chi.NewRouter()
 
 	r.Route("/api", func(r chi.Router) {
@@ -30,7 +42,7 @@ func main() {
 
 		r.Route("/recipe", func(r chi.Router) {
 			r.Get("/new", handlers.GetNewRecipes)
-			r.Get("/convert", handlers.ConvertRecipes)
+			r.With(middlewares.NoCache, middlewares.AdminContext).Get("/convert", handlers.ConvertRecipes)
 			r.Group(func(r chi.Router) {
 				r.Use(middlewares.CookContext)
 				r.Get("/", handlers.GetRecipeList)
@@ -73,24 +85,27 @@ func main() {
 		})
 
 		r.Route("/menu", func(r chi.Router) {
-			r.Get("/analyze", handlers.GetFirstNotAnalyzed)
-			r.Get("/update", handlers.UpdateMenus)
-			r.Put("/analyze/{id}", handlers.UpdateAnalyzed)
 			r.Get("/id/{id}", handlers.GetMenu)
 			r.Get("/{year}/{week}", handlers.GetMenu)
-			r.Post("/", handlers.CreateMenu)
-			r.Put("/", handlers.UpdateMenu)
-			r.Delete("/id", handlers.RemoveMenu)
 			r.Get("/ingredient", handlers.GetIngredients)
 			r.Get("/ingredient/{id}", handlers.GetIngredient)
-			r.Post("/ingredient", handlers.CreateIngredient)
-			r.Put("/ingredient", handlers.UpdateIngredient)
-			r.Delete("/ingredient/{id}", handlers.RemoveIngredient)
 			r.Get("/meal", handlers.GetMeals)
 			r.Get("/meal/{id}/statistics", handlers.GetMealStatistics)
-			r.Post("/meal", handlers.CreateMeal)
-			r.Put("/meal", handlers.UpdateMeal)
-			r.Delete("/meal{id}", handlers.RemoveMeal)
+			r.Group(func(r chi.Router) {
+				r.Use(middlewares.NoCache, middlewares.ChefContext)
+				r.Get("/analyze", handlers.GetFirstNotAnalyzed)
+				r.Put("/analyze/{id}", handlers.UpdateAnalyzed)
+				r.Post("/", handlers.CreateMenu)
+				r.Put("/", handlers.UpdateMenu)
+				r.Delete("/{id}", handlers.RemoveMenu)
+				r.Post("/ingredient", handlers.CreateIngredient)
+				r.Put("/ingredient", handlers.UpdateIngredient)
+				r.Delete("/ingredient/{id}", handlers.RemoveIngredient)
+				r.Post("/meal", handlers.CreateMeal)
+				r.Put("/meal", handlers.UpdateMeal)
+				r.Delete("/meal/{id}", handlers.RemoveMeal)
+			})
+			r.With(middlewares.NoCache, middlewares.AdminContext).Get("/update", handlers.UpdateMenus)
 		})
 
 		r.Route("/user", func(r chi.Router) {
@@ -117,7 +132,7 @@ func main() {
 			r.Get("/", handlers.GetAuth)
 			r.Post("/login/{type}", handlers.Login)
 			r.Get("/logout", handlers.Logout)
-			r.Get("/clear-stale-sessions", handlers.ClearStaleSessions)
+			r.With(middlewares.NoCache, middlewares.AdminContext).Get("/clear-stale-sessions", handlers.ClearStaleSessions)
 		})
 	})
 
@@ -137,12 +152,5 @@ func main() {
 		r.Get("/*", handlers.RootHandler)
 	})
 
-	http.Handle("/", r)
-
-	if conf.IsDev() {
-		log.Printf("Dev server listening on port %d", 8182)
-		log.Fatal(http.ListenAndServe(":8182", r))
-	} else {
-		log.Fatal(http.ListenAndServe(":8080", r))
-	}
+	return r
 }

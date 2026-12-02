@@ -14,7 +14,7 @@ func AdminContext(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		session, err := auth.GetSession(r)
 
-		if err != nil || session.UserLevel < models.AdminLevel {
+		if err != nil || session.AuthorizedLevel < models.AdminLevel || session.UserLevel < models.AdminLevel {
 			httpext.AbortAPI(w, "Access denied", http.StatusUnauthorized)
 			return
 		}

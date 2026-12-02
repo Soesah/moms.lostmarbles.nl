@@ -1,6 +1,7 @@
 package auth
 
 import (
+	"crypto/subtle"
 	"errors"
 	"net/http"
 	"strings"
@@ -8,6 +9,7 @@ import (
 
 	"github.com/Soesah/moms.lostmarbles.nl/api/models"
 	"github.com/google/uuid"
+	"golang.org/x/crypto/bcrypt"
 )
 
 const (
@@ -18,7 +20,21 @@ const (
 var (
 	errSessionNotFound = errors.New("Session not found")
 	errTooManyUsers    = errors.New("Too many users")
+	errInvalidPassword = errors.New("Invalid credentials")
 )
+
+// HashPassword hashes a password for storage.
+func HashPassword(password string) (string, error) {
+	hash, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
+	return string(hash), err
+}
+
+func verifyPassword(stored, password string) (bool, bool) {
+	if strings.HasPrefix(stored, "$2") {
+		return bcrypt.CompareHashAndPassword([]byte(stored), []byte(password)) == nil, false
+	}
+	return subtle.ConstantTimeCompare([]byte(stored), []byte(password)) == 1, true
+}
 
 // LoginCook is used to login a user
 func LoginCook(name string, r *http.Request) (models.Session, models.Auth, error) {
@@ -60,7 +76,10 @@ func LoginCook(name string, r *http.Request) (models.Session, models.Auth, error
 
 		c.SetUsers(updated)
 
-		sessionUUID, _ := uuid.NewUUID()
+		sessionUUID, err := uuid.NewRandom()
+		if err != nil {
+			return session, auth, err
+		}
 
 		session.UserID = user.ID
 		session.UserName = user.Name
@@ -105,11 +124,14 @@ func GetSession(r *http.Request) (models.Session, error) {
 
 	c := Controller{}
 	data, err := c.Load(r)
+	if err != nil {
+		return session, err
+	}
 
 	found := false
 	session.UUID = Cookie.Value
 	for _, s := range data.Sessions {
-		if s.UUID == session.UUID {
+		if s.UUID == session.UUID && s.Expires.After(time.Now()) {
 			session = s
 			found = true
 		}
@@ -126,8 +148,6 @@ func GetSession(r *http.Request) (models.Session, error) {
 func LoginChefOrAdmin(password string, r *http.Request) (models.Session, models.Auth, error) {
 
 	var auth models.Auth
-	var users []models.User
-
 	session, err := GetSession(r)
 
 	if err != nil {
@@ -141,43 +161,48 @@ func LoginChefOrAdmin(password string, r *http.Request) (models.Session, models.
 		return session, auth, err
 	}
 
-	for _, u := range data.Users {
-		if u.Password == password {
-			users = append(users, u)
+	userIndex := -1
+	for i, u := range data.Users {
+		if u.ID == session.UserID {
+			if userIndex != -1 {
+				return session, auth, errTooManyUsers
+			}
+			userIndex = i
 		}
 	}
-
-	if len(users) == 1 {
-		user := users[0]
-
-		if session.UserID == user.ID {
-
-			// upgrade auth with full authorized level
-			session.AuthorizedLevel = user.UserLevel
-			var updated []models.Session
-			for _, s := range data.Sessions {
-				if s.UUID == session.UUID {
-					updated = append(updated, session)
-				} else {
-					updated = append(updated, s)
-				}
-			}
-
-			auth.Name = session.UserName
-			auth.Level = session.UserLevel
-			auth.AuthorizedLevel = session.AuthorizedLevel
-
-			// store the session
-			err = c.StoreSessions(updated, r)
-
-			if err != nil {
-				return session, auth, err
-			}
+	if userIndex == -1 {
+		return session, auth, errInvalidPassword
+	}
+	user := data.Users[userIndex]
+	ok, legacy := verifyPassword(user.Password, password)
+	if !ok {
+		return session, auth, errInvalidPassword
+	}
+	if legacy {
+		hash, err := HashPassword(password)
+		if err != nil {
+			return session, auth, err
 		}
-	} else {
-		return session, auth, errTooManyUsers
+		data.Users[userIndex].Password = hash
+		c.SetUsers(data.Users)
 	}
 
+	session.UserLevel = user.UserLevel
+	session.AuthorizedLevel = user.UserLevel
+	var updated []models.Session
+	for _, s := range data.Sessions {
+		if s.UUID == session.UUID {
+			updated = append(updated, session)
+		} else {
+			updated = append(updated, s)
+		}
+	}
+	auth.Name = session.UserName
+	auth.Level = session.UserLevel
+	auth.AuthorizedLevel = session.AuthorizedLevel
+	if err := c.StoreSessions(updated, r); err != nil {
+		return session, auth, err
+	}
 	return session, auth, nil
 }
 

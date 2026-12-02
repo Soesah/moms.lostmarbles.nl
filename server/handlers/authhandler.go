@@ -7,6 +7,7 @@ import (
 
 	"github.com/Soesah/moms.lostmarbles.nl/api/auth"
 	"github.com/Soesah/moms.lostmarbles.nl/api/models"
+	"github.com/Soesah/moms.lostmarbles.nl/server/config"
 	"github.com/Soesah/moms.lostmarbles.nl/server/httpext"
 	"github.com/go-chi/chi/v5"
 )
@@ -55,17 +56,7 @@ func Login(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// set a cookie with the session UUID
-	cookie := &http.Cookie{
-		Name:       auth.CookieKey,
-		Value:      session.UUID,
-		Path:       "/",
-		Expires:    session.Expires,
-		RawExpires: session.Expires.Format(time.UnixDate),
-		HttpOnly:   true,
-		// Secure:     true,
-	}
-
-	http.SetCookie(w, cookie)
+	http.SetCookie(w, sessionCookie(session.UUID, session.Expires))
 
 	httpext.SuccessDataAPI(w, "Ok", authentication)
 }
@@ -86,19 +77,23 @@ func Logout(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// unset the cookie
-	cookie := &http.Cookie{
-		Name:       auth.CookieKey,
-		Value:      "",
-		Path:       "/",
-		Expires:    time.Now(),
-		RawExpires: time.Now().Format(time.UnixDate),
-		HttpOnly:   true,
-		// Secure:     true,
-	}
-
-	http.SetCookie(w, cookie)
+	http.SetCookie(w, sessionCookie("", time.Now().Add(-time.Hour)))
 
 	httpext.SuccessAPI(w, "Ok")
+}
+
+func sessionCookie(value string, expires time.Time) *http.Cookie {
+	conf := config.Get()
+	return &http.Cookie{
+		Name:       auth.CookieKey,
+		Value:      value,
+		Path:       "/",
+		Expires:    expires,
+		RawExpires: expires.Format(time.UnixDate),
+		HttpOnly:   true,
+		Secure:     !conf.IsDev(),
+		SameSite:   http.SameSiteLaxMode,
+	}
 }
 
 // ClearStaleSessions is used to clear stale sessions

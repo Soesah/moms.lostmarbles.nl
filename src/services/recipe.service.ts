@@ -1,4 +1,4 @@
-import axios, { AxiosStatic } from 'axios';
+import ajax from './ajax';
 import {
   Recipe,
   Note,
@@ -34,17 +34,12 @@ interface StatusResponse {
 const STATUS_OK = 200;
 
 export class RecipeService {
-  public $http: AxiosStatic;
   private path: string = '/api/recipe';
 
   private recipes: Recipe[] = [];
 
-  constructor() {
-    this.$http = axios;
-  }
-
   public async get(id: number): Promise<RecipeResponse> {
-    const response = await this.$http.get(`${this.path}/${id}`);
+    const response = await ajax.get(`${this.path}/${id}`);
     const status = response.status === STATUS_OK;
     return {
       status,
@@ -53,7 +48,7 @@ export class RecipeService {
   }
 
   public async remove(id: number): Promise<StatusResponse> {
-    const response = await this.$http.delete(`${this.path}/${id}`);
+    const response = await ajax.delete(`${this.path}/${id}`);
     const status = response.status === STATUS_OK;
     return {
       status,
@@ -63,8 +58,8 @@ export class RecipeService {
   public async save(recipe: Recipe): Promise<RecipeResponse> {
     const recipeData = getRecipeBackendData(recipe);
     const response = recipe.id
-      ? await this.$http.put(`${this.path}/${recipe.id}`, recipeData)
-      : await this.$http.post(`${this.path}`, recipeData, {
+      ? await ajax.put(`${this.path}/${recipe.id}`, recipeData)
+      : await ajax.post(`${this.path}`, recipeData, {
           validateStatus: (s) => {
             return s < 500; // Resolve only if the status code is less than 500
           },
@@ -84,7 +79,7 @@ export class RecipeService {
         data: this.recipes,
       };
     }
-    const response = await this.$http.get(`${this.path}`);
+    const response = await ajax.get(`${this.path}`);
     const status = response.status === STATUS_OK;
     if (status) {
       this.recipes = response.data.data;
@@ -98,7 +93,7 @@ export class RecipeService {
   }
 
   public async getNewRecipes(): Promise<RecipeListResponse> {
-    const response = await this.$http.get(`${this.path}/new`);
+    const response = await ajax.get(`${this.path}/new`);
     const status = response.status === STATUS_OK;
     return {
       status,
@@ -109,7 +104,7 @@ export class RecipeService {
   }
 
   public async getLatestChange(): Promise<ChangeResponse> {
-    const response = await this.$http.get(`/api/changes/latest`);
+    const response = await ajax.get(`/api/changes/latest`);
     const status = response.status === STATUS_OK;
     return {
       status,
@@ -120,7 +115,7 @@ export class RecipeService {
   public async getRecipeLatestChanges(
     recipe: Recipe,
   ): Promise<ChangeLogResponse> {
-    const response = await this.$http.get(`/api/changes/${recipe.id}`);
+    const response = await ajax.get(`/api/changes/${recipe.id}`);
     const status = response.status === STATUS_OK;
     return {
       status,
@@ -133,7 +128,7 @@ export class RecipeService {
       ...recipe,
       notes: [...(recipe.notes || []), note],
     });
-    const response = await this.$http.put(
+    const response = await ajax.put(
       `${this.path}/${recipe.id}/note`,
       recipeData,
     );

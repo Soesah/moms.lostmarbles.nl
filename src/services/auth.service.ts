@@ -1,4 +1,4 @@
-import axios, { AxiosStatic } from 'axios';
+import ajax from './ajax';
 import { Auth, defaultAuth, AuthLevel } from '@/models/auth.model';
 
 const STATUS_OK = 200;
@@ -13,19 +13,14 @@ interface LogoutAuthResponse {
 }
 
 export class AuthService {
-  public $http: AxiosStatic;
 
   private path: string = '/api/auth';
   private auth: Auth = defaultAuth;
 
-  constructor() {
-    this.$http = axios;
-  }
-
   public async get(): Promise<AuthResponse> {
     if (this.auth.level === AuthLevel.Guest) {
       try {
-        const response = await this.$http.get(this.path);
+        const response = await ajax.get(this.path);
         const status = response.status === STATUS_OK;
         this.auth = status ? response.data.data : defaultAuth;
         return {
@@ -47,7 +42,7 @@ export class AuthService {
   }
 
   public async login(auth: Auth, type: string): Promise<AuthResponse> {
-    const response = await this.$http.post(`${this.path}/login/${type}`, auth);
+    const response = await ajax.post(`${this.path}/login/${type}`, auth);
     const status = response.status === STATUS_OK;
 
     this.auth = status ? response.data.data : defaultAuth;
@@ -57,7 +52,7 @@ export class AuthService {
     };
   }
   public async logout(): Promise<LogoutAuthResponse> {
-    const response = await this.$http.get(`${this.path}/logout`);
+    const response = await ajax.get(`${this.path}/logout`);
     const status = response.status === STATUS_OK;
     return {
       status,

@@ -5,7 +5,7 @@ import {
   Meal,
   cleanMenu,
 } from '@/models/menu.model';
-import axios, { AxiosStatic } from 'axios';
+import ajax from './ajax';
 
 const STATUS_OK = 200;
 
@@ -22,15 +22,10 @@ const getKeyWords = (data: { keywords: string | string[] }): string[] =>
     .filter((str) => !!str);
 
 export class MenuService {
-  public $http: AxiosStatic;
   private path: string = '/api/menu';
 
-  constructor() {
-    this.$http = axios;
-  }
-
   public async analyze(): Promise<DataResponse<ParsedMenu>> {
-    const response = await this.$http.get(`${this.path}/analyze`);
+    const response = await ajax.get(`${this.path}/analyze`);
     const status = response.status === STATUS_OK;
     return {
       status,
@@ -39,7 +34,7 @@ export class MenuService {
   }
 
   public async analyzed(id: number): Promise<DataResponse<ParsedMenu>> {
-    const response = await this.$http.put(`${this.path}/analyze/${id}`);
+    const response = await ajax.put(`${this.path}/analyze/${id}`);
     const status = response.status === STATUS_OK;
     return {
       status,
@@ -48,7 +43,7 @@ export class MenuService {
   }
 
   public async getIngredients(): Promise<DataResponse<Ingredient[]>> {
-    const response = await this.$http.get(`${this.path}/ingredient`);
+    const response = await ajax.get(`${this.path}/ingredient`);
     const status = response.status === STATUS_OK;
     return {
       status,
@@ -60,7 +55,7 @@ export class MenuService {
   public async createIngredient(
     data: Ingredient,
   ): Promise<DataResponse<Ingredient>> {
-    const response = await this.$http.post(`${this.path}/ingredient`, {
+    const response = await ajax.post(`${this.path}/ingredient`, {
       ...data,
       keywords: getKeyWords(data),
     });
@@ -74,7 +69,7 @@ export class MenuService {
   public async updateIngredient(
     data: Ingredient,
   ): Promise<DataResponse<Ingredient>> {
-    const response = await this.$http.put(`${this.path}/ingredient`, {
+    const response = await ajax.put(`${this.path}/ingredient`, {
       ...data,
       keywords: getKeyWords(data),
     });
@@ -88,7 +83,7 @@ export class MenuService {
   public async removeIngredient(
     data: Ingredient,
   ): Promise<DataResponse<boolean>> {
-    const response = await this.$http.delete(
+    const response = await ajax.delete(
       `${this.path}/ingredient/${data.id}`,
     );
     const status = response.status === STATUS_OK;
@@ -99,7 +94,7 @@ export class MenuService {
   }
 
   public async getMeals(): Promise<DataResponse<Meal[]>> {
-    const response = await this.$http.get(`${this.path}/meal`);
+    const response = await ajax.get(`${this.path}/meal`);
     const status = response.status === STATUS_OK;
     return {
       status,
@@ -109,7 +104,7 @@ export class MenuService {
 
   // meal
   public async createMeal(data: Meal): Promise<DataResponse<Meal>> {
-    const response = await this.$http.post(`${this.path}/meal`, {
+    const response = await ajax.post(`${this.path}/meal`, {
       ...data,
       keywords: getKeyWords(data),
     });
@@ -121,7 +116,7 @@ export class MenuService {
   }
 
   public async updateMeal(data: Meal): Promise<DataResponse<Meal>> {
-    const response = await this.$http.put(`${this.path}/meal`, {
+    const response = await ajax.put(`${this.path}/meal`, {
       ...data,
       keywords: getKeyWords(data),
     });
@@ -133,7 +128,7 @@ export class MenuService {
   }
 
   public async removeMeal(data: Meal): Promise<DataResponse<boolean>> {
-    const response = await this.$http.delete(`${this.path}/meal/${data.id}`);
+    const response = await ajax.delete(`${this.path}/meal/${data.id}`);
     const status = response.status === STATUS_OK;
     return {
       status,
@@ -146,7 +141,7 @@ export class MenuService {
     year: number,
     week: number,
   ): Promise<DataResponse<Menu>> {
-    const response = await this.$http.get(`${this.path}/${year}/${week}`);
+    const response = await ajax.get(`${this.path}/${year}/${week}`);
     const status = response?.status === STATUS_OK;
     return {
       status,
@@ -155,7 +150,7 @@ export class MenuService {
   }
 
   public async createMenu(data: Menu): Promise<DataResponse<Menu>> {
-    const response = await this.$http.post(`${this.path}`, cleanMenu(data));
+    const response = await ajax.post(`${this.path}`, cleanMenu(data));
     const status = response.status === STATUS_OK;
     return {
       status,
@@ -164,7 +159,7 @@ export class MenuService {
   }
 
   public async updateMenu(data: Menu): Promise<DataResponse<Menu>> {
-    const response = await this.$http.put(`${this.path}`, cleanMenu(data));
+    const response = await ajax.put(`${this.path}`, cleanMenu(data));
     const status = response.status === STATUS_OK;
     return {
       status,
@@ -173,7 +168,7 @@ export class MenuService {
   }
 
   public async removeMenu(data: Menu): Promise<DataResponse<boolean>> {
-    const response = await this.$http.delete(`${this.path}/${data.id}`);
+    const response = await ajax.delete(`${this.path}/${data.id}`);
     const status = response.status === STATUS_OK;
     return {
       status,

@@ -1,4 +1,4 @@
-import axios, { AxiosStatic } from 'axios';
+import ajax from './ajax';
 import { Category } from '@/models/category.model';
 
 interface CategoryResponse {
@@ -9,14 +9,9 @@ interface CategoryResponse {
 const STATUS_OK = 200;
 
 export class CategoryService {
-  public $http: AxiosStatic;
   private path: string = '/api/category';
 
   private categories: Category[] = [];
-
-  constructor() {
-    this.$http = axios;
-  }
 
   public async getList(): Promise<CategoryResponse> {
     if (this.categories.length) {
@@ -25,7 +20,7 @@ export class CategoryService {
         data: this.categories,
       };
     }
-    const response = await this.$http.get(`${this.path}`);
+    const response = await ajax.get(`${this.path}`);
     const status = response.status === STATUS_OK;
     if (status) {
       this.categories = response.data.data;

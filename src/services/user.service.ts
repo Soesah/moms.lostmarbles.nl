@@ -1,4 +1,4 @@
-import axios, { AxiosStatic } from 'axios';
+import ajax from './ajax';
 import { User, UserData } from '@/models/user.model';
 
 interface UserResponse {
@@ -14,18 +14,13 @@ interface UserListResponse {
 const STATUS_OK = 200;
 
 export class UserService {
-  public $http: AxiosStatic;
   private path: string = '/api/user';
 
   private users: User[] = [];
 
-  constructor() {
-    this.$http = axios;
-  }
-
   public async create(user: User): Promise<UserResponse> {
     user.id = this.getNewId();
-    const response = await this.$http.post(`${this.path}`, user);
+    const response = await ajax.post(`${this.path}`, user);
     const status = response.status === STATUS_OK;
     return {
       status,
@@ -34,7 +29,7 @@ export class UserService {
   }
 
   public async update(user: User): Promise<UserResponse> {
-    const response = await this.$http.put(`${this.path}/${user.id}`, user);
+    const response = await ajax.put(`${this.path}/${user.id}`, user);
     const status = response.status === STATUS_OK;
     return {
       status,
@@ -49,7 +44,7 @@ export class UserService {
         data: this.users,
       };
     }
-    const response = await this.$http.get(`${this.path}`);
+    const response = await ajax.get(`${this.path}`);
     const status = response.status === STATUS_OK;
     if (status) {
       this.users = response.data.data.map((u: UserData) => new User(u));

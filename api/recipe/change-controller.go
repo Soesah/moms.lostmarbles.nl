@@ -24,7 +24,7 @@ type ChangeController struct {
 func (c *ChangeController) Load(r *http.Request) error {
 	var changelog []models.ChangeLog
 
-	data, err := storage.GetFile("changelog", r)
+	data, err := storage.GetFile("changelog", r.Context())
 
 	if err != nil {
 		return err
@@ -93,7 +93,7 @@ func (c *ChangeController) Store(r *http.Request) error {
 		return err
 	}
 
-	err = storage.PutFile("changelog", data, r)
+	err = storage.PutFile("changelog", data, r.Context())
 
 	if err != nil {
 		return err

@@ -23,7 +23,7 @@ type Controller struct {
 func (c *Controller) Load(r *http.Request) (models.AuthData, error) {
 	var authData models.AuthData
 
-	data, err := storage.GetFile("users", r)
+	data, err := storage.GetFile("users", r.Context())
 
 	if err != nil {
 		return authData, err
@@ -89,7 +89,7 @@ func (c *Controller) Store(authData models.AuthData, r *http.Request) error {
 		return err
 	}
 
-	err = storage.PutFile("users", data, r)
+	err = storage.PutFile("users", data, r.Context())
 
 	if err != nil {
 		return err

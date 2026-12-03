@@ -21,7 +21,7 @@ type ParsedController struct {
 func (c *ParsedController) Load(r *http.Request) error {
 	var menus []models.ParsedMenu
 
-	data, err := storage.GetFile("parsed-menus", r)
+	data, err := storage.GetFile("parsed-menus", r.Context())
 
 	if err != nil {
 		return err
@@ -55,7 +55,7 @@ func (c *ParsedController) Store(r *http.Request) error {
 		return err
 	}
 
-	err = storage.PutFile("parsed-menus", data, r)
+	err = storage.PutFile("parsed-menus", data, r.Context())
 
 	if err != nil {
 		return err

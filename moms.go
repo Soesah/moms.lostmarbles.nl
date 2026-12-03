@@ -1,35 +1,64 @@
 package main
 
 import (
+	"context"
 	"log"
 	"net/http"
 	"time"
 
+	gcs "cloud.google.com/go/storage"
+	"github.com/Soesah/moms.lostmarbles.nl/api/storage"
 	"github.com/Soesah/moms.lostmarbles.nl/server/config"
 	"github.com/Soesah/moms.lostmarbles.nl/server/handlers"
 	"github.com/Soesah/moms.lostmarbles.nl/server/middlewares"
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
+	"google.golang.org/api/option"
 )
 
 func main() {
+	if err := run(); err != nil {
+		log.Fatal(err)
+	}
+}
 
+func run() error {
 	config.Init()
 	conf := config.Get()
 
-	r := newRouter()
+	var store storage.Store
+	if conf.IsDev() {
+		store = storage.NewFileStore("./data")
+	} else {
+		client, err := gcs.NewClient(context.Background(), option.WithScopes(gcs.ScopeReadWrite))
+		if err != nil {
+			return err
+		}
+		defer func() {
+			if err := client.Close(); err != nil {
+				log.Printf("Close GCS client: %v", err)
+			}
+		}()
+		store = storage.NewGCSStore(client, conf.BucketName)
+	}
+
+	r := newRouter(store)
 	http.Handle("/", r)
 
 	if conf.IsDev() {
 		log.Printf("Dev server listening on port %d", 8182)
-		log.Fatal(http.ListenAndServe(":8182", r))
-	} else {
-		log.Fatal(http.ListenAndServe(":8080", r))
+		return http.ListenAndServe(":8182", r)
 	}
+	return http.ListenAndServe(":8080", r)
 }
 
-func newRouter() http.Handler {
+func newRouter(store storage.Store) http.Handler {
 	r := chi.NewRouter()
+	r.Use(func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			next.ServeHTTP(w, r.WithContext(storage.WithStore(r.Context(), store)))
+		})
+	})
 
 	r.Route("/api", func(r chi.Router) {
 		r.Use(middleware.Compress(5))

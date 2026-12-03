@@ -1,204 +1,65 @@
 package storage
 
 import (
-	"bytes"
+	"context"
 	"errors"
-	"io"
-	"mime/multipart"
-	"net/http"
-	"os"
-	"strings"
-
-	"cloud.google.com/go/storage"
-	"github.com/Soesah/moms.lostmarbles.nl/server/config"
-	"golang.org/x/oauth2/google"
-	"google.golang.org/api/option"
 )
 
-func fileToByteArray(file multipart.File) ([]byte, error) {
-	defer file.Close()
-
-	buf := bytes.NewBuffer(nil)
-	if _, err := io.Copy(buf, file); err != nil {
-		return nil, err
-	}
-
-	return buf.Bytes(), nil
+// Store reads and writes names relative to the data directory, including their
+// extensions (for example, recipes/recipe_1.json or recipes-xml/soup.xml).
+type Store interface {
+	Get(context.Context, string) ([]byte, error)
+	Put(context.Context, string, []byte) error
+	Delete(context.Context, string) error
 }
 
-// PutFile uploads a new file to the bucket
-func PutFile(file string, data []byte, r *http.Request) error {
+type storeContextKey struct{}
 
-	conf := config.Get()
-
-	if conf.IsDev() {
-		dir, _ := os.Getwd()
-		err := os.WriteFile(strings.Join([]string{dir, "/data/", file, ".json"}, ""), data, 0777)
-
-		if err != nil {
-			return err
-		}
-
-		return nil
-
-	}
-
-	ctx := r.Context()
-	creds, err := google.FindDefaultCredentials(ctx, storage.ScopeReadWrite)
-	if err != nil {
-		return err
-	}
-	client, err := storage.NewClient(ctx, option.WithCredentials(creds))
-
-	if err != nil {
-		return err
-	}
-
-	path := strings.Join([]string{"data/", file, ".json"}, "")
-
-	// store the file
-	bkt := client.Bucket(conf.BucketName)
-	obj := bkt.Object(path)
-
-	writer := obj.NewWriter(ctx)
-	_, err = writer.Write(data)
-	if err != nil {
-		_ = writer.Close()
-		return err
-	}
-	return writer.Close()
+// WithStore injects a store for controllers and other request-scoped callers.
+func WithStore(ctx context.Context, store Store) context.Context {
+	return context.WithValue(ctx, storeContextKey{}, store)
 }
 
-// PutXMLFile uploads a new file to the bucket
-func PutXMLFile(file string, data []byte, r *http.Request) error {
-
-	conf := config.Get()
-
-	if conf.IsDev() {
-		dir, _ := os.Getwd()
-		err := os.WriteFile(strings.Join([]string{dir, "/data/", file, ".xml"}, ""), data, 0777)
-
-		if err != nil {
-			return err
-		}
-
-		return nil
-
+func fromContext(ctx context.Context) (Store, error) {
+	store, ok := ctx.Value(storeContextKey{}).(Store)
+	if !ok || store == nil {
+		return nil, errors.New("storage: no store configured in context")
 	}
-
-	ctx := r.Context()
-	creds, err := google.FindDefaultCredentials(ctx, storage.ScopeReadWrite)
-	if err != nil {
-		return err
-	}
-	client, err := storage.NewClient(ctx, option.WithCredentials(creds))
-
-	if err != nil {
-		return err
-	}
-
-	path := strings.Join([]string{"data/", file, ".xml"}, "")
-
-	// store the file
-	bkt := client.Bucket(conf.BucketName)
-	obj := bkt.Object(path)
-
-	writer := obj.NewWriter(ctx)
-	_, err = writer.Write(data)
-	if err != nil {
-		_ = writer.Close()
-		return err
-	}
-	return writer.Close()
+	return store, nil
 }
 
-// RemoveFile removes a new file from the bucket
-func RemoveFile(file string, r *http.Request) error {
-
-	conf := config.Get()
-
-	if conf.IsDev() {
-		dir, _ := os.Getwd()
-		err := os.Remove(strings.Join([]string{dir, "/data/", file, ".json"}, ""))
-
-		if err != nil {
-			return err
-		}
-
-		return nil
-
-	}
-
-	ctx := r.Context()
-	creds, err := google.FindDefaultCredentials(ctx, storage.ScopeReadWrite)
-	if err != nil {
-		return err
-	}
-	client, err := storage.NewClient(ctx, option.WithCredentials(creds))
-
-	if err != nil {
-		return err
-	}
-
-	path := strings.Join([]string{"data/", file, ".json"}, "")
-
-	// store the file
-	bkt := client.Bucket(conf.BucketName)
-	obj := bkt.Object(path)
-
-	err = obj.Delete(ctx)
-
-	if err != nil {
-		return err
-	}
-
-	return nil
-}
-
-// GetFile returns the bytes of the reference file.
-func GetFile(file string, r *http.Request) ([]byte, error) {
-
-	conf := config.Get()
-
-	if conf.IsDev() {
-		dir, _ := os.Getwd()
-		bytes, err := os.ReadFile(strings.Join([]string{dir, "/data/", file, ".json"}, ""))
-
-		if err != nil {
-			return nil, err
-		}
-
-		return bytes, nil
-	}
-
-	ctx := r.Context()
-
-	creds, err := google.FindDefaultCredentials(ctx, storage.ScopeReadWrite)
+// GetFile returns the bytes of the named JSON file.
+func GetFile(file string, ctx context.Context) ([]byte, error) {
+	store, err := fromContext(ctx)
 	if err != nil {
 		return nil, err
 	}
-	client, err := storage.NewClient(ctx, option.WithCredentials(creds))
+	return store.Get(ctx, file+".json")
+}
 
+// PutFile writes the named JSON file.
+func PutFile(file string, data []byte, ctx context.Context) error {
+	store, err := fromContext(ctx)
 	if err != nil {
-		return nil, err
+		return err
 	}
+	return store.Put(ctx, file+".json", data)
+}
 
-	path := strings.Join([]string{"data/", file, ".json"}, "")
-
-	bkt := client.Bucket(conf.BucketName)
-	reader, err := bkt.Object(path).NewReader(ctx)
-
+// PutXMLFile writes the named XML file.
+func PutXMLFile(file string, data []byte, ctx context.Context) error {
+	store, err := fromContext(ctx)
 	if err != nil {
-		return nil, errors.New(err.Error() + " " + path)
+		return err
 	}
+	return store.Put(ctx, file+".xml", data)
+}
 
-	bytes, err := io.ReadAll(reader)
-
-	defer reader.Close()
-
+// RemoveFile removes the named JSON file.
+func RemoveFile(file string, ctx context.Context) error {
+	store, err := fromContext(ctx)
 	if err != nil {
-		return nil, err
+		return err
 	}
-
-	return bytes, nil
+	return store.Delete(ctx, file+".json")
 }

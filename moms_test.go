@@ -14,6 +14,7 @@ import (
 	"github.com/Soesah/moms.lostmarbles.nl/api/auth"
 	"github.com/Soesah/moms.lostmarbles.nl/api/models"
 	"github.com/Soesah/moms.lostmarbles.nl/api/recipe"
+	"github.com/Soesah/moms.lostmarbles.nl/api/storage"
 	"github.com/Soesah/moms.lostmarbles.nl/api/user"
 	"github.com/Soesah/moms.lostmarbles.nl/server/config"
 	"golang.org/x/crypto/bcrypt"
@@ -46,7 +47,7 @@ func request(method, path, cookie string) *http.Request {
 	if cookie != "" {
 		r.AddCookie(&http.Cookie{Name: auth.CookieKey, Value: cookie})
 	}
-	return r
+	return r.WithContext(storage.WithStore(r.Context(), storage.NewFileStore("data")))
 }
 
 func TestLoginUpgradesOnlySessionUser(t *testing.T) {
@@ -113,7 +114,7 @@ func TestRouteAuthorizationAndDeletes(t *testing.T) {
 			{UUID: "admin", UserID: 1, UserLevel: models.AdminLevel, AuthorizedLevel: models.AdminLevel, Expires: time.Now().Add(time.Hour)},
 		},
 	})
-	router := newRouter()
+	router := newRouter(storage.NewFileStore("data"))
 	for _, tc := range []struct {
 		method, path, cookie string
 		want                 int
@@ -178,7 +179,7 @@ func TestConvertRecipesReturnsWriteError(t *testing.T) {
 
 func TestLoginCookieAndUserRedaction(t *testing.T) {
 	setupData(t, models.AuthData{Users: []models.User{{ID: 1, Name: "Chef", Password: "legacy", UserLevel: models.ChefLevel}}})
-	router := newRouter()
+	router := newRouter(storage.NewFileStore("data"))
 	w := httptest.NewRecorder()
 	r := httptest.NewRequest("POST", "/api/auth/login/cook", bytes.NewBufferString(`{"name":"Chef"}`))
 	router.ServeHTTP(w, r)

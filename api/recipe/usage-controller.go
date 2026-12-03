@@ -24,7 +24,7 @@ type UsageController struct {
 func (c *UsageController) Load(r *http.Request) error {
 	var changelog []models.Usage
 
-	data, err := storage.GetFile("usage", r)
+	data, err := storage.GetFile("usage", r.Context())
 
 	if err != nil {
 		return err
@@ -92,7 +92,7 @@ func (c *UsageController) Store(r *http.Request) error {
 		return err
 	}
 
-	err = storage.PutFile("usage", data, r)
+	err = storage.PutFile("usage", data, r.Context())
 
 	if err != nil {
 		return err

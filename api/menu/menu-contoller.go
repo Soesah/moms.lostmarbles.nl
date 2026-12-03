@@ -23,7 +23,7 @@ type Controller struct {
 func (c *Controller) Load(r *http.Request) error {
 	var menuData models.MenuData
 
-	data, err := storage.GetFile("menu", r)
+	data, err := storage.GetFile("menu", r.Context())
 
 	if err != nil {
 		return err
@@ -101,7 +101,7 @@ func (c *Controller) Store(r *http.Request) error {
 		return err
 	}
 
-	err = storage.PutFile("menu", data, r)
+	err = storage.PutFile("menu", data, r.Context())
 
 	if err != nil {
 		return err

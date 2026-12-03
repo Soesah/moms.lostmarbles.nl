@@ -28,7 +28,7 @@ type Controller struct {
 func (c *Controller) LoadList(r *http.Request) error {
 	var recipes []models.RecipeItem
 
-	data, err := storage.GetFile("recipes", r)
+	data, err := storage.GetFile("recipes", r.Context())
 
 	if err != nil {
 		return err
@@ -143,7 +143,7 @@ func (c *Controller) StoreList(recipes []models.RecipeItem, r *http.Request) err
 		return err
 	}
 
-	err = storage.PutFile("recipes", data, r)
+	err = storage.PutFile("recipes", data, r.Context())
 
 	if err != nil {
 		return err
@@ -159,7 +159,7 @@ func (c *Controller) Load(ID int64, r *http.Request) (models.Recipe, error) {
 	id := strconv.Itoa(int(ID))
 	path := strings.Join([]string{"recipes/recipe_", id}, "")
 
-	data, err := storage.GetFile(path, r)
+	data, err := storage.GetFile(path, r.Context())
 
 	if err != nil {
 		return recipe, err
@@ -184,7 +184,7 @@ func (c *Controller) Delete(ID int64, r *http.Request) error {
 
 	id := strconv.Itoa(int(ID))
 	path := strings.Join([]string{"recipes/recipe_", id}, "")
-	err = storage.RemoveFile(path, r)
+	err = storage.RemoveFile(path, r.Context())
 
 	if err != nil {
 		return err
@@ -240,7 +240,7 @@ func (c *Controller) Store(recipe models.Recipe, r *http.Request) (models.Recipe
 	id := strconv.Itoa(int(recipe.ID))
 	path := strings.Join([]string{"recipes/recipe_", id}, "")
 
-	err = storage.PutFile(path, data, r)
+	err = storage.PutFile(path, data, r.Context())
 
 	if err != nil {
 		return recipe, err
@@ -262,7 +262,7 @@ func (c *Controller) StoreXML(recipe models.Recipe, r *http.Request) error {
 	slug := recipe.Slug
 	path := strings.Join([]string{"recipes-xml/", slug}, "")
 
-	err := storage.PutXMLFile(path, []byte(xml), r)
+	err := storage.PutXMLFile(path, []byte(xml), r.Context())
 
 	if err != nil {
 		return err

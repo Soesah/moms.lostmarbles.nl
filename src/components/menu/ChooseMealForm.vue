@@ -9,7 +9,7 @@ import Autocomplete, { Item } from './form/Autocomplete.vue';
 
 const store = useStore();
 
-const meal_id = ref<number>(-1);
+let meal_id = ref<number>(-1);
 
 const mealItems = computed<Item[]>(() =>
   store.state.us.meals.map((ing: Meal): Item => {

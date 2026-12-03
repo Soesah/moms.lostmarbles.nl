@@ -15,8 +15,8 @@ const props = defineProps({
 });
 const emit = defineEmits(['update:modelValue']);
 
-const value = reactive<any[]>([...props.modelValue]);
-const editableValue = reactive<{ index: number; value: any }>({
+let value = reactive<any[]>([...props.modelValue]);
+let editableValue = reactive<{ index: number; value: any }>({
   index: -1,
   value: null,
 });

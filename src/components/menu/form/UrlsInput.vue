@@ -10,7 +10,7 @@ const props = defineProps({
 });
 const emit = defineEmits(['update:modelValue']);
 
-const urls = reactive<string[]>(props.modelValue);
+let urls = reactive<string[]>(props.modelValue);
 
 const addUrl = () => {
   urls.push('');

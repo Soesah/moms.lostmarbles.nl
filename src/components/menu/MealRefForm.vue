@@ -21,7 +21,7 @@ const props = defineProps({
 
 const store = useStore();
 
-const mealRef = reactive<MealRef>({ ...props.data });
+let mealRef = reactive<MealRef>({ ...props.data });
 
 const mealItems = computed<Item[]>(() =>
   store.state.us.meals.map((ing: Meal): Item => {

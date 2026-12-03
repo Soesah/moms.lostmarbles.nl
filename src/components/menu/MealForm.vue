@@ -33,7 +33,7 @@ const ingredientItems = computed<Item[]>(() =>
     };
   }),
 );
-const meal = reactive<Meal>({ ...baseMeal, ...editMeal.value });
+let meal = reactive<Meal>({ ...baseMeal, ...editMeal.value });
 
 const action = computed<string>(() =>
   meal.id === NEW_ITEM_ID ? 'Add' : 'Edit',

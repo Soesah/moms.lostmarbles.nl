@@ -121,19 +121,24 @@ func updateVersion(newVersion string) error {
 		return fmt.Errorf("invalid new version %q: %w", newVersion, err)
 	}
 
-	if err := runCommand("yarn", "version", "--new-version", newVersion); err != nil {
-		return fmt.Errorf("failed to update version: %w", err)
-	}
-
 	path := filepath.Join("./", "src/version.json")
 
 	updatedData, err := json.MarshalIndent(version, "", "  ")
+
 	if err != nil {
 		return fmt.Errorf("failed to marshal JSON: %w", err)
 	}
 
 	if err := os.WriteFile(path, updatedData, 0644); err != nil {
 		return fmt.Errorf("failed to write %s: %w", path, err)
+	}
+
+	if err := runCommand("git", "add", "src/version.json"); err != nil {
+		return fmt.Errorf("failed to add changed version file: %w", err)
+	}
+
+	if err := runCommand("yarn", "version", "--new-version", newVersion); err != nil {
+		return fmt.Errorf("failed to update version: %w", err)
 	}
 
 	return nil

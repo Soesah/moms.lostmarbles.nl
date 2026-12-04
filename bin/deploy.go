@@ -254,7 +254,6 @@ func main() {
 		fmt.Printf("\n     \033[33mFailed to rebase 'develop' on 'master'. \033[33m(%v)", err)
 	} else {
 		fmt.Printf("\n     Rebased 'develop' on branch 'master'")
-		fmt.Printf("\n     Pushed branch 'develop' to 'origin/develop'")
 	}
 
 	if err := runCommand("git", "push", "-q"); err != nil {

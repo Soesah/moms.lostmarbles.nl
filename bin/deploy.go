@@ -252,7 +252,7 @@ func main() {
 		fmt.Printf("\n     Pushed branch 'develop' to 'origin/develop'")
 	}
 
-	if err := runCommand("git", "push", "develop"); err != nil {
+	if err := runCommand("git", "push", "-q"); err != nil {
 		fmt.Printf("\n     \033[33mFailed push branch 'develop''. \033[33m(%v)", err)
 	} else {
 		fmt.Printf("\n     Pushed branch 'develop' to 'origin/develop'")

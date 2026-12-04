@@ -262,6 +262,8 @@ func main() {
 		fmt.Printf("\n     Pushed branch 'develop' to 'origin/develop'")
 	}
 
+	fmt.Printf("\n\n     \033[1;37mApplication %v deployed successfully \033[0m\n", pkg.Name)
+
 	fmt.Printf("\n")
 
 }

@@ -15,9 +15,9 @@
     "deploy": "yarn build && gcloud app deploy app.yaml --project moms-lost-marbles -q --no-cache",
     "app": "go run moms.go",
     "deploy:cron": "gcloud app deploy cron.yaml --project moms-lost-marbles -q",
-    "major": "./bin/deploy.sh major",
-    "minor": "./bin/deploy.sh minor",
-    "patch": "./bin/deploy.sh patch",
+    "major": "go run ./bin/deploy.go major",
+    "minor": "go run ./bin/deploy.go minor",
+    "patch": "go run ./bin/deploy.go patch",
     "test": "jest",
     "test:watch": "jest --watch"
   },

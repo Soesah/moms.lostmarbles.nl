@@ -1,29 +1,57 @@
 # moms.lostmarbles.nl
 
 ## Project setup
-```
-yarn install
+
+Use Node.js 22.12 or newer. Enable Corepack to use the Yarn version pinned in
+`package.json`, then install the locked dependencies:
+
+```bash
+corepack enable
+yarn install --immutable
 ```
 
 ### Compiles and hot-reloads for development
-```
-yarn run serve
+
+```bash
+yarn serve
 ```
 
 ### Compiles and minifies for production
-```
-yarn run build
+
+```bash
+yarn build
 ```
 
 ### Run your tests
-```
-yarn run test
+
+```bash
+yarn test
 ```
 
-### Lints and fixes files
+### Type-check the app
+
+```bash
+yarn typecheck
 ```
-yarn run lint
-```
+
+### Release and deployment
+
+Run `yarn version-patch`, `yarn version-minor`, or `yarn version-major` from a
+clean, up-to-date `develop` checkout. The release flow verifies the local
+`develop` and `master` branches match their freshly fetched `origin` branches,
+then creates a `Release <version>` commit containing `package.json` and an
+annotated `v<version>` tag. It pushes the tag and `master`, deploys the app to
+the existing App Engine project, then rebases and pushes `develop`.
+
+The version displayed in the Vue app is injected from `package.json` at build
+time. `yarn deploy` only builds and deploys the current checkout; it does not
+perform the version release flow. `yarn deploy:cron` separately deploys the
+existing cron configuration.
+
+The release command stops at the first failure and does not roll back earlier
+steps. Before retrying, inspect the current branch, worktree, release commit,
+and local and remote tags and branches, since a failure can occur after some
+release steps have completed.
 
 ### Backend security and deployment
 

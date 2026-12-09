@@ -1,6 +1,7 @@
 {
   "name": "moms.lostmarbles.nl",
   "version": "3.6.0",
+  "packageManager": "yarn@4.19.0",
   "private": true,
   "description": "Moms recipe website",
   "author": {
@@ -12,12 +13,12 @@
     "serve": "vite",
     "build": "vite build",
     "typecheck": "vue-tsc --noEmit",
-    "deploy": "yarn build && gcloud app deploy app.yaml --project moms-lost-marbles -q --no-cache",
+    "deploy": "yarn run build && gcloud app deploy app.yaml --project moms-lost-marbles -q --no-cache",
     "app": "go run moms.go",
     "deploy:cron": "gcloud app deploy cron.yaml --project moms-lost-marbles -q",
-    "major": "go run ./bin/deploy.go major",
-    "minor": "go run ./bin/deploy.go minor",
-    "patch": "go run ./bin/deploy.go patch",
+    "version-major": "go run ./bin/deploy.go major",
+    "version-minor": "go run ./bin/deploy.go minor",
+    "version-patch": "go run ./bin/deploy.go patch",
     "test": "jest",
     "test:watch": "jest --watch"
   },
@@ -35,6 +36,7 @@
     "jest": "^30.5.2",
     "jest-environment-jsdom": "^30.5.2",
     "less": "^4.9.1",
+    "postcss": "^8.5.33",
     "ts-jest": "^29.4.15",
     "typescript": "^5",
     "vite": "^8.4.0",

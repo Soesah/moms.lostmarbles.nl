@@ -1162,6 +1162,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@soesah/jigsaw-xml@npm:^1.0.0":
+  version: 1.0.0
+  resolution: "@soesah/jigsaw-xml@npm:1.0.0"
+  dependencies:
+    xslt-polyfill: "npm:1.0.39"
+  checksum: 10c0/2545672abbeda289106d1a353a9cefd14162f8bb61e208b7b5644c29b6e90d7a6056681d60805ed99a8bdaa257d77806c7f5847cad7ded00cd82d0659de048eb
+  languageName: node
+  linkType: hard
+
 "@types/babel__core@npm:^7.20.5":
   version: 7.20.5
   resolution: "@types/babel__core@npm:7.20.5"
@@ -3636,6 +3645,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "moms.lostmarbles.nl@workspace:."
   dependencies:
+    "@soesah/jigsaw-xml": "npm:^1.0.0"
     "@types/jest": "npm:^30.0.0"
     "@vitejs/plugin-vue": "npm:^6.0.11"
     autoprefixer: "npm:^10.7.0"
@@ -5067,6 +5077,13 @@ __metadata:
   version: 2.2.0
   resolution: "xmlchars@npm:2.2.0"
   checksum: 10c0/b64b535861a6f310c5d9bfa10834cf49127c71922c297da9d4d1b45eeaae40bf9b4363275876088fbe2667e5db028d2cd4f8ee72eed9bede840a67d57dab7593
+  languageName: node
+  linkType: hard
+
+"xslt-polyfill@npm:1.0.39":
+  version: 1.0.39
+  resolution: "xslt-polyfill@npm:1.0.39"
+  checksum: 10c0/d7863638a6e8bb0a082d416d312b675a7bdcca6153d4f5ea90e285f96e7850cc0e1fba50eb5ca50ef5ee22b88c6bddcf6d95d4c98b4ed56af002a1bf42693ffb
   languageName: node
   linkType: hard
 

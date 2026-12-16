@@ -8,6 +8,8 @@ import RecipeSelect from './RecipeSelect.vue';
 import RecipeFormIngredients from './RecipeFormIngredients.vue';
 import RecipeFormSteps from './RecipeFormSteps.vue';
 import { Actions } from '@/models/store.model';
+import '@soesah/jigsaw-xml'
+import '@soesah/jigsaw-xml/style.css'
 
 const { recipe } = defineProps({
   recipe: {
@@ -43,8 +45,30 @@ const remove = async () => {
     }
   }
 };
+
+onMounted(() => {
+  const editor = document.querySelector('jigsaw-xml');
+
+  if (editor) {
+    editor.addEventListener('save', ({ detail }) => {
+      console.log(detail.xml); // The host persists XML, then calls editor.markSaved(detail.revision).
+    });
+    editor.addEventListener('error', ({ detail }) => console.error(detail.message));
+
+    // initialize
+    editor.xmlUrl = `/api/recipe/${recipe.id}/xml`;
+    editor.schemaUrl = "/recipe.xsd";
+    editor.stylesheetUrl = "/recipe.xsl";
+    editor.configUrl = "/api/recipe-config.json";
+    editor.locale = "nl";
+  }
+
+})
 </script>
 <template>
+<jigsaw-xml
+></jigsaw-xml>
+
   <form class="box" @submit.prevent="submit" v-if="recipe && updated">
     <h2>Recept bewerken</h2>
     <RecipeSelect

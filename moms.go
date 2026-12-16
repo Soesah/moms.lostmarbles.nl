@@ -68,6 +68,8 @@ func newRouter(store storage.Store) http.Handler {
 		r.Use(middleware.Timeout(60 * time.Second))
 		r.Use(middleware.RedirectSlashes)
 
+		r.Get("/recipe-config.json", handlers.GetRecipeConfig)
+
 		r.Route("/recipe", func(r chi.Router) {
 			r.Get("/new", handlers.GetNewRecipes)
 			r.With(middlewares.NoCache, middlewares.AdminContext).Get("/convert", handlers.ConvertRecipes)

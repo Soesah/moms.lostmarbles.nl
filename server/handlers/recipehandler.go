@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"strconv"
 
+	"github.com/Soesah/moms.lostmarbles.nl/api/category"
 	"github.com/Soesah/moms.lostmarbles.nl/api/models"
 	"github.com/Soesah/moms.lostmarbles.nl/api/recipe"
 	"github.com/Soesah/moms.lostmarbles.nl/server/httpext"
@@ -99,6 +100,20 @@ func GetRecipeXML(w http.ResponseWriter, r *http.Request) {
 	}
 
 	httpext.SuccessXMLAPI(w, recipe.GetXML())
+}
+
+// GetRecipeConfig returns a recipe's xml
+func GetRecipeConfig(w http.ResponseWriter, r *http.Request) {
+	categories, err := category.GetCategoryList(r)
+
+	config := models.GetConfig(categories)
+
+	if err != nil {
+		httpext.AbortAPI(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	httpext.SuccessJSONAPI(w, "Ok", config)
 }
 
 // UpdateRecipe updates a recipe

@@ -17,6 +17,15 @@ type Response struct {
 	Data    interface{} `json:"data,omitempty"`
 }
 
+// SuccessAPI returns a json response with a message and
+func SuccessAPI(w http.ResponseWriter, message string) {
+	response := Response{
+		Message: message,
+	}
+
+	JSON(w, response)
+}
+
 // SuccessDataAPI returns a json response with a message and data
 func SuccessDataAPI(w http.ResponseWriter, message string, data interface{}) {
 	response := Response{
@@ -27,20 +36,17 @@ func SuccessDataAPI(w http.ResponseWriter, message string, data interface{}) {
 	JSON(w, response)
 }
 
+// SuccessJSONAPI returns a json response with JSON
+func SuccessJSONAPI(w http.ResponseWriter, message string, data interface{}) {
+
+	JSON(w, data)
+}
+
 // SuccessXMLAPI returns an xml response
 func SuccessXMLAPI(w http.ResponseWriter, xml string) {
 	xmlData := []byte(xml)
 	w.Header().Add("Content-Type", "application/xml")
 	w.Write(xmlData)
-}
-
-// SuccessAPI returns a json response, with a message
-func SuccessAPI(w http.ResponseWriter, message string) {
-	response := Response{
-		Message: message,
-	}
-
-	JSON(w, response)
 }
 
 // AbortAPI returns a json response, with an error and a message

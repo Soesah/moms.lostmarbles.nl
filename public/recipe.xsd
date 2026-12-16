@@ -20,6 +20,9 @@
       <xs:attribute name="servings" type="xs:string" use="required"/>
       <xs:attribute name="preparation_time" type="xs:string" use="required"/>
       <xs:attribute name="category_id" type="xs:integer" use="required"/>
+      <xs:attribute name="name" type="xs:string" use="required"/>
+      <xs:attribute name="creation_date" type="xs:string" use="required"/>
+      <xs:attribute name="modification_date" type="xs:string" use="required"/>
     </xs:complexType>
   </xs:element>
 
@@ -85,7 +88,7 @@
   <xs:element name="notes">
     <xs:complexType>
       <xs:sequence>
-        <xs:element ref="note" maxOccurs="unbounded"/>
+        <xs:element ref="note" minOccurs="0" maxOccurs="unbounded"/>
       </xs:sequence>
     </xs:complexType>
   </xs:element>

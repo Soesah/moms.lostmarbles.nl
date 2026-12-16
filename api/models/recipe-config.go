@@ -2,6 +2,7 @@ package models
 
 import (
 	"encoding/json"
+	"slices"
 	"strings"
 )
 
@@ -206,7 +207,8 @@ func GetConfig(cats []Category) RecipeConfig {
 		values = append(values, Value{Value: int(c.ID), Name: c.NameSingular})
 	}
 
-	rc.Nodes[0].Attributes = append(rc.Nodes[0].Attributes, Attribute{Attribute: "category_id", Name: "Category", Help: "Select the category for this recipe.", Values: values})
+	// add category_id with category values
+	rc.Nodes[0].Attributes = slices.Insert(rc.Nodes[0].Attributes, 1, Attribute{Attribute: "category_id", Name: "Category", Help: "Select the category for this recipe.", Values: values})
 
 	return rc
 }

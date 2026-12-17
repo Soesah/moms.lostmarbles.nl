@@ -1162,12 +1162,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@soesah/jigsaw-xml@npm:^1.0.0":
-  version: 1.0.0
-  resolution: "@soesah/jigsaw-xml@npm:1.0.0"
+"@soesah/jigsaw-xml@npm:^1.2.1":
+  version: 1.2.1
+  resolution: "@soesah/jigsaw-xml@npm:1.2.1"
   dependencies:
     xslt-polyfill: "npm:1.0.39"
-  checksum: 10c0/2545672abbeda289106d1a353a9cefd14162f8bb61e208b7b5644c29b6e90d7a6056681d60805ed99a8bdaa257d77806c7f5847cad7ded00cd82d0659de048eb
+  checksum: 10c0/7eb6b982949c4b3995da045d97ee835097a372760eec231293ce9d64aa898bc34f4599d21add7d007e2797d45d478efefdea760fa68b2496266e1224305b545b
   languageName: node
   linkType: hard
 
@@ -3645,7 +3645,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "moms.lostmarbles.nl@workspace:."
   dependencies:
-    "@soesah/jigsaw-xml": "npm:^1.0.0"
+    "@soesah/jigsaw-xml": "npm:^1.2.1"
     "@types/jest": "npm:^30.0.0"
     "@vitejs/plugin-vue": "npm:^6.0.11"
     autoprefixer: "npm:^10.7.0"
